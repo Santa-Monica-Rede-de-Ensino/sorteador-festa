@@ -54,11 +54,25 @@
 
     <div class="acoes">
       <button type="button" id="desfazer">Desfazer último registro</button>
+      <button type="button" id="ver-planilha" aria-expanded="false" aria-controls="planilha">Ver planilha</button>
       <button type="button" id="exportar">Baixar planilha</button>
       <label class="botao">Carregar planilha
         <input id="importar" type="file" accept=".csv" class="so-leitor">
       </label>
     </div>
+
+    <section id="planilha" hidden>
+      <p>Para carregar uma lista do Excel, use estas colunas e salve como CSV.</p>
+      <div class="rolagem" tabindex="0">
+        <table>
+          <thead>
+            <tr class="letras" aria-hidden="true"><th></th><th>A</th><th>B</th></tr>
+            <tr><th>1</th><td>numero</td><td>sorteado</td></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
 
     <div class="acoes perigo">
       <button type="button" id="limpar-sorteio">Limpar sorteados</button>

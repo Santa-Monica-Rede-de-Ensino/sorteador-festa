@@ -17,6 +17,8 @@ Registra pulseiras por intervalo e sorteia os números na festa da Santa Mônica
    pelo botão, espaço, Enter ou passador de slides.
 5. Número sorteado não sai de novo, mesmo fechando e abrindo.
 
+**Ver planilha** mostra na tela a lista e o formato das colunas.
+
 Para levar a lista a outro computador: **Baixar planilha** em um, **Carregar planilha** no outro.
 
 No programa, a lista fica em `data/pulseiras.csv` e os sorteados em `data/sorteados.csv`. Antes
