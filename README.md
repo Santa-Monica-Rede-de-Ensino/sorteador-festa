@@ -13,9 +13,11 @@ Registra pulseiras por intervalo e sorteia os números na festa da Santa Mônica
    salva só nele.
 2. Antes de começar, em **Pulseiras**, use **Apagar tudo (nova festa)** e confira o total.
 3. Registre os intervalos entregues. Errou? **Desfazer último registro**.
-4. Em **Sorteio**, ligue **Tela cheia** (os botões do topo aparecem ao mexer o mouse). Sorteie
+4. Em **Sorteio**, ligue **Tela cheia** (os botões aparecem com o mouse no canto superior direito). Sorteie
    pelo botão, espaço, Enter ou passador de slides.
 5. Número sorteado não sai de novo, mesmo fechando e abrindo.
+
+**Ver planilha** mostra na tela a lista e o formato das colunas.
 
 Para levar a lista a outro computador: **Baixar planilha** em um, **Carregar planilha** no outro.
 

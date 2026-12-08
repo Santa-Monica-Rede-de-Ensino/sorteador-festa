@@ -39,8 +39,12 @@ header {
 
 nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; transition: opacity .3s; }
 
-/* No telão os botões só aparecem quando o operador mexe o mouse ou navega por Tab. */
-.tela-cheia:not(.mexendo) nav:not(:hover, :focus-within) { opacity: 0; pointer-events: none; }
+/* No telão os botões só aparecem com o mouse no canto superior direito ou ao navegar por Tab. */
+.tela-cheia nav:not(:hover, :focus-within) { opacity: 0; }
+/* Folga em volta dos botões: o operador não precisa acertar um alvo invisível. */
+nav { position: relative; }
+nav::before { content: ""; position: absolute; inset: -2vh -2rem -4rem -4rem; }
+nav button { position: relative; }
 .tela-cheia:not(.mexendo) body { cursor: none; }
 
 button, .botao {
@@ -187,3 +191,14 @@ dialog .confirmar:hover { background: #c74306 !important; }
 #confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
 .so-leitor { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+#planilha { width: min(100%, 30rem); }
+#planilha p { margin-bottom: .5rem; }
+.rolagem { max-height: 38vh; overflow-y: auto; background: var(--branco); color: #1f2933; border-radius: 8px; }
+#planilha table { width: 100%; border-collapse: collapse; font: 1rem "Segoe UI", sans-serif; }
+#planilha thead { position: sticky; top: 0; background: var(--branco); }
+#planilha th, #planilha td { border: 1px solid #d0d7de; padding: .2rem .6rem; text-align: left; }
+#planilha th { width: 3.5rem; background: #eef1f4; font-weight: 400; color: #57606a; text-align: center; }
+#planilha thead td { font-weight: 700; }
+#planilha tr.sorteada td { background: #fde3cd; }
+#planilha tr.exemplo td { color: #8c959f; font-style: italic; }
