@@ -1,1 +1,1 @@
-PySide6==6.12.1
+pywebview==6.2.1

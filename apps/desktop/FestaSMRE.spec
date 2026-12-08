@@ -1,45 +1,19 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
 
+web = Path(SPECPATH).parent / 'web'
+pagina = ['index.html', 'style.css', 'app.js', 'logica.js', 'logo.png']
 
-a = Analysis(
-    ['main.py'],
-    pathex=[],
-    binaries=[],
-    datas=[('assets', 'assets')],
-    hiddenimports=[],
-    hookspath=[],
-    hooksconfig={},
-    runtime_hooks=[],
-    excludes=[],
-    noarchive=False,
-    optimize=0,
-)
+a = Analysis(['main.py'], datas=[(str(web / nome), 'web') for nome in pagina])
 pyz = PYZ(a.pure)
 
 exe = EXE(
     pyz,
     a.scripts,
-    [],
-    exclude_binaries=True,
-    name='FestaSMRE',
-    debug=False,
-    bootloader_ignore_signals=False,
-    strip=False,
-    upx=True,
-    console=False,
-    disable_windowed_traceback=False,
-    argv_emulation=False,
-    target_arch=None,
-    codesign_identity=None,
-    entitlements_file=None,
-    icon=['assets\\smre_icon.ico'],
-)
-coll = COLLECT(
-    exe,
     a.binaries,
     a.datas,
-    strip=False,
-    upx=True,
-    upx_exclude=[],
     name='FestaSMRE',
+    console=False,
+    upx=False,
+    icon=['assets/smre_icon.ico'],
 )

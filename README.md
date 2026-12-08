@@ -5,16 +5,22 @@ Registra pulseiras por intervalo e sorteia os números na festa da Santa Mônica
 | Versão | Onde | Quando usar |
 |---|---|---|
 | Web | <https://santa-monica-rede-de-ensino.github.io/sorteador-festa/> | Com internet, ou copiando `apps/web` para o pendrive e abrindo `index.html` |
-| Programa (Windows) | `apps/desktop` | Reserva, instalado no computador |
+| Programa (Windows) | `FestaSMRE.exe` | Na festa, sem internet |
 
 ## Sem internet
 
-Copie a pasta `apps/web` para o computador e dê dois cliques em **Abrir sorteador**. Ele abre no
-Edge. A lista dessa janela é separada da lista do link e da lista do Chrome.
+Copie `FestaSMRE.exe` para uma pasta do computador e dê dois cliques. A tela é a mesma da página
+e a lista fica na pasta `dados`, criada ao lado do programa: copie as duas coisas juntas.
+
+Na primeira vez, o Windows pode avisar que o programa é desconhecido: **Mais informações** e
+**Executar assim mesmo**. Se a janela não abrir, falta o WebView2 da Microsoft: use o plano B,
+copiar `apps/web` e dar dois cliques em **Abrir sorteador**.
+
+Programa, link e atalho guardam listas separadas. Escolha um só para registrar e sortear.
 
 ## No dia da festa
 
-1. Use **o mesmo computador e o mesmo navegador** para registrar e sortear: a lista fica
+1. Use **o mesmo computador e o mesmo programa** para registrar e sortear: a lista fica
    salva só nele.
 2. Antes de começar, em **Pulseiras**, use **Apagar tudo (nova festa)** e confira o total.
 3. Registre os intervalos entregues. Errou? **Desfazer último registro**.
@@ -25,9 +31,6 @@ Edge. A lista dessa janela é separada da lista do link e da lista do Chrome.
 **Ver planilha** mostra na tela a lista e o formato das colunas.
 
 Para levar a lista a outro computador: **Baixar planilha** em um, **Carregar planilha** no outro.
-
-No programa, a lista fica em `data/pulseiras.csv` e os sorteados em `data/sorteados.csv`. Antes
-de uma festa nova, apague os dois.
 
 ## Desenvolvimento
 
@@ -49,7 +52,8 @@ python -m venv .venv
 .venv\Scripts\pyinstaller --noconfirm FestaSMRE.spec
 ```
 
-O executável sai em `apps/desktop/dist/FestaSMRE`: copie a pasta inteira.
+O executável sai em `apps/desktop/dist/FestaSMRE.exe`, com a página de `apps/web` dentro.
+Mudou a página? Gere o executável de novo.
 
 ## Publicação da página
 

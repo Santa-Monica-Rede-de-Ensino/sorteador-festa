@@ -1,111 +1,53 @@
-from PySide6.QtWidgets import (
-    QApplication, QWidget, QVBoxLayout, QPushButton, QLabel, QSizePolicy
-)
-from PySide6.QtGui import QFont, QPixmap, QIcon
-from PySide6.QtCore import Qt
+"""Abre a página de apps/web em janela própria, sem internet."""
+
 import sys
+from pathlib import Path
 
-from ui_registro import RegistroWindow
-from ui_sorteio import SorteioWindow
-from utils import COR_AZUL, COR_BRANCO, COR_LARANJA, ICON_PATH, LOGO_PATH
+import webview
+
+EMPACOTADO = getattr(sys, "frozen", False)
+PASTA_PROGRAMA = Path(sys.executable if EMPACOTADO else __file__).resolve().parent
+PASTA_WEB = Path(sys._MEIPASS) / "web" if EMPACOTADO else PASTA_PROGRAMA.parent / "web"
+# Ao lado do executável: copiar a pasta leva a lista junto.
+PASTA_DADOS = PASTA_PROGRAMA / "dados"
 
 
-class MenuInicial(QWidget):
-    def __init__(self):
-        super().__init__()
+def acompanhar_tela_cheia(janela):
+    """O WebView2 não redimensiona a janela quando a página pede tela cheia."""
+    from System import Action
 
-        self.setWindowTitle("Festa SMRE - Menu Inicial")
-        self.setStyleSheet(f"background-color: {COR_AZUL}; color: {COR_BRANCO};")
-        self.setMinimumSize(900, 550)
+    def ligar():
+        pagina = janela.native.webview.CoreWebView2
 
-        # ícone da janela
-        if ICON_PATH.exists():
-            self.setWindowIcon(QIcon(str(ICON_PATH)))
+        def ajustar(*_):
+            if pagina.ContainsFullScreenElement != janela.native.is_fullscreen:
+                janela.native.toggle_fullscreen()
 
-        layout = QVBoxLayout(self)
-        layout.setSpacing(25)
-        layout.setContentsMargins(40, 40, 40, 40)
+        pagina.ContainsFullScreenElementChanged += ajustar
 
-        # Logo
-        self.logo_label = QLabel()
-        self.logo_label.setAlignment(Qt.AlignCenter)
+    janela.native.Invoke(Action(ligar))
 
-        if LOGO_PATH.exists():
-            pix = QPixmap(str(LOGO_PATH)).scaledToHeight(180, Qt.SmoothTransformation)
-            self.logo_label.setPixmap(pix)
 
-        layout.addWidget(self.logo_label)
+def criar_janela():
+    # Sem isto o botão "Baixar planilha" não faz nada.
+    webview.settings["ALLOW_DOWNLOADS"] = True
+    # file:// mantém a mesma origem a cada abertura, e com ela a lista salva.
+    janela = webview.create_window(
+        "Sorteio da festa | Santa Mônica",
+        url=(PASTA_WEB / "index.html").as_uri(),
+        width=1280,
+        height=800,
+        min_size=(900, 600),
+        maximized=True,
+    )
+    janela.events.loaded += lambda: acompanhar_tela_cheia(janela)
+    return janela
 
-        # Título e subtítulo
-        titulo = QLabel("Festa SMRE")
-        titulo.setFont(QFont("Segoe UI", 40, QFont.Bold))
-        titulo.setAlignment(Qt.AlignCenter)
-
-        subtitulo = QLabel("Escolha uma opção")
-        subtitulo.setFont(QFont("Segoe UI", 22))
-        subtitulo.setAlignment(Qt.AlignCenter)
-
-        layout.addWidget(titulo)
-        layout.addWidget(subtitulo)
-
-        layout.addStretch()
-
-        # Botões principais
-        btn_registro = QPushButton("REGISTRAR PULSEIRAS")
-        btn_sorteio = QPushButton("REALIZAR SORTEIO")
-
-        for btn in (btn_registro, btn_sorteio):
-            btn.setFont(QFont("Segoe UI", 22, QFont.Bold))
-            btn.setStyleSheet(f"""
-                QPushButton {{
-                    background-color: {COR_LARANJA};
-                    border-radius: 18px;
-                    padding: 18px 20px;
-                    color: white;
-                }}
-                QPushButton:hover {{
-                    background-color: #ff8b40;
-                }}
-            """)
-
-            # Responsividade real
-            btn.setMinimumWidth(350)
-            btn.setMaximumWidth(700)
-            btn.setSizePolicy(QSizePolicy.Expanding, QSizePolicy.Fixed)
-
-            layout.addWidget(btn, alignment=Qt.AlignCenter)
-
-        btn_registro.clicked.connect(self.abrir_registro)
-        btn_sorteio.clicked.connect(self.abrir_sorteio)
-
-        layout.addStretch()
-
-    # Abertura e retorno
-    def abrir_registro(self):
-        self.registro = RegistroWindow(retorno=self)
-        self.registro.show()
-        self.hide()
-
-    def abrir_sorteio(self):
-        self.sorteio = SorteioWindow(retorno=self)
-        self.sorteio.show()
-        self.hide()
-
-    def showEvent(self, event):
-        """Redesenha ao voltar para evitar layout bugado."""
-        super().showEvent(event)
-        self.adjustSize()
-        self.repaint()
 
 def main():
-    app = QApplication(sys.argv)
-
-    if ICON_PATH.exists():
-        app.setWindowIcon(QIcon(str(ICON_PATH)))
-
-    janela = MenuInicial()
-    janela.show()
-    sys.exit(app.exec())
+    criar_janela()
+    # Sem edgechromium o pywebview cai no Internet Explorer, que não roda a página.
+    webview.start(gui="edgechromium", private_mode=False, storage_path=str(PASTA_DADOS))
 
 
 if __name__ == "__main__":
