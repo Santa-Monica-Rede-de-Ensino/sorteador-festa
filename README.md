@@ -7,6 +7,11 @@ Registra pulseiras por intervalo e sorteia os números na festa da Santa Mônica
 | Web | <https://santa-monica-rede-de-ensino.github.io/sorteador-festa/> | Com internet, ou copiando `apps/web` para o pendrive e abrindo `index.html` |
 | Programa (Windows) | `apps/desktop` | Reserva, instalado no computador |
 
+## Sem internet
+
+Copie a pasta `apps/web` para o computador e dê dois cliques em **Abrir sorteador**. Ele abre no
+Edge. A lista dessa janela é separada da lista do link e da lista do Chrome.
+
 ## No dia da festa
 
 1. Use **o mesmo computador e o mesmo navegador** para registrar e sortear: a lista fica
