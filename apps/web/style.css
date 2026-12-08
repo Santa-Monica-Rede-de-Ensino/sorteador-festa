@@ -56,7 +56,8 @@ button, .botao {
 button:hover:not(:disabled), .botao:hover { background: rgb(255 255 255 / .22); }
 button:disabled { opacity: .45; cursor: default; }
 :focus-visible, .botao:focus-within { outline: 3px solid var(--pessego); outline-offset: 3px; }
-nav button[aria-pressed="false"] { opacity: .6; }
+/* Só liga/desliga fica apagado: aba inativa apagada pareceria botão desativado. */
+nav button:not([data-tela])[aria-pressed="false"] { opacity: .6; text-decoration: line-through; }
 nav button[data-tela][aria-pressed="true"] { background: var(--branco); color: var(--azul-fundo); }
 
 #aviso-gravacao { background: var(--laranja-forte); padding: .6rem 2rem; text-align: center; }
