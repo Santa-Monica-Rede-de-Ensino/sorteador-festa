@@ -4,26 +4,11 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QFont, QPixmap, QIcon
 from PySide6.QtCore import Qt
 import sys
-from pathlib import Path
 
 from ui_registro import RegistroWindow
 from ui_sorteio import SorteioWindow
-from utils import COR_AZUL, COR_BRANCO, COR_LARANJA
+from utils import COR_AZUL, COR_BRANCO, COR_LARANJA, ICON_PATH, LOGO_PATH
 
-
-def base_dir() -> Path:
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    return Path(__file__).resolve().parent
-
-BASE_DIR = base_dir()
-ASSETS_DIR = BASE_DIR / "assets"
-DATA_DIR = BASE_DIR / "data"
-
-DATA_DIR.mkdir(exist_ok=True)
-
-LOGO_PATH = ASSETS_DIR / "logo_santamonica.png"
-ICON_PATH = ASSETS_DIR / "smre_icon.ico"
 
 class MenuInicial(QWidget):
     def __init__(self):

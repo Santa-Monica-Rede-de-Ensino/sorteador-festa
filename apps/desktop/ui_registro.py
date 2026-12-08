@@ -1,20 +1,14 @@
-# ui_registro.py
-from pathlib import Path
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont, QPixmap, QColor, QPalette, QAction
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QLineEdit, QPushButton, QMessageBox,
+    QLabel, QLineEdit, QPushButton,
     QFrame
 )
 
-from utils import COR_AZUL, COR_LARANJA, COR_BRANCO
+from utils import COR_AZUL, COR_LARANJA, COR_BRANCO, LOGO_PATH
 import storage
 
-
-BASE_DIR = Path(__file__).resolve().parent
-ASSETS_DIR = BASE_DIR / "assets"
-LOGO_PATH = ASSETS_DIR / "logo_santamonica.png"
 
 STYLE = f"""
 QMainWindow {{
@@ -100,8 +94,6 @@ class RegistroWindow(QMainWindow):
         self.setWindowTitle("Santa Mônica | Registro de Pulseiras")
         self.setMinimumSize(900, 520)
         self.setStyleSheet(STYLE)
-
-        self.df_log = storage.load_log()
 
         self._setup_ui()
         self.atualizar_contador()
@@ -224,8 +216,7 @@ class RegistroWindow(QMainWindow):
     # Lógica -------------------------------------------------
 
     def atualizar_contador(self):
-        self.df_log = storage.load_log()
-        total = len(self.df_log.index)
+        total = len(storage.carregar_pulseiras())
         self.label_contador.setText(f"{total} pulseiras registradas no TOTAL")
 
     def set_feedback(self, texto: str, cor: str):
@@ -249,11 +240,14 @@ class RegistroWindow(QMainWindow):
             self.set_feedback("O valor inicial deve ser menor ou igual ao final.", "#ffd4d4")
             return
 
-        if ini > fim:
-            self.set_feedback("O valor inicial deve ser menor ou igual ao final.", "#ffd4d4")
+        try:
+            registrados, ignorados = storage.registrar_intervalo(ini, fim)
+        except ValueError as erro:
+            self.set_feedback(str(erro), "#ffd4d4")
             return
-
-        registrados, ignorados = storage.registrar_intervalo(ini, fim)
+        except OSError:
+            self.set_feedback("NÃO REGISTROU: feche a planilha no Excel e tente de novo.", "#ffd4d4")
+            return
 
         msg = f"Você acabou de registrar: {len(registrados)} pulseiras"
         if ignorados:
