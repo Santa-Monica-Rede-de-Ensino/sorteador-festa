@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sorteio da festa | Santa Mônica</title>
+  <link rel="icon" href="logo.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino">
+    <nav>
+      <button type="button" data-tela="sorteio" aria-pressed="true">Sorteio</button>
+      <button type="button" data-tela="pulseiras" aria-pressed="false">Pulseiras</button>
+      <button type="button" id="som" aria-pressed="true">Som</button>
+      <button type="button" id="animacao" aria-pressed="true">Animação</button>
+      <button type="button" id="tela-cheia">Tela cheia</button>
+    </nav>
+  </header>
+
+  <p id="aviso-gravacao" role="alert" hidden>
+    Este navegador não está salvando os dados. Se fechar a página, a lista se perde.
+  </p>
+
+  <main id="tela-sorteio">
+    <h1>Sorteio de prêmios</h1>
+    <p id="situacao"></p>
+
+    <div class="pulseira">
+      <div class="fecho" aria-hidden="true"></div>
+      <div id="tambores" aria-hidden="true"></div>
+      <div class="furos" aria-hidden="true"></div>
+    </div>
+    <p id="anuncio" class="so-leitor" aria-live="assertive"></p>
+
+    <button type="button" id="sortear">Sortear</button>
+
+    <section id="ganhadores" aria-label="Números já sorteados">
+      <ol id="lista-sorteados"></ol>
+    </section>
+  </main>
+
+  <main id="tela-pulseiras" hidden>
+    <h1>Pulseiras</h1>
+    <p id="total"></p>
+
+    <form id="registro">
+      <label>Do número <input id="inicio" type="number" min="0" inputmode="numeric" required></label>
+      <label>até o número <input id="fim" type="number" min="0" inputmode="numeric" required></label>
+      <button type="submit">Registrar</button>
+    </form>
+    <p id="retorno" aria-live="polite"></p>
+
+    <div class="acoes">
+      <button type="button" id="desfazer">Desfazer último registro</button>
+      <button type="button" id="exportar">Baixar planilha</button>
+      <label class="botao">Carregar planilha
+        <input id="importar" type="file" accept=".csv" class="so-leitor">
+      </label>
+    </div>
+
+    <div class="acoes perigo">
+      <button type="button" id="limpar-sorteio">Limpar sorteados</button>
+      <button type="button" id="apagar-tudo">Apagar tudo (nova festa)</button>
+    </div>
+  </main>
+
+  <dialog id="confirmacao">
+    <p></p>
+    <form method="dialog">
+      <button value="nao" autofocus>Cancelar</button>
+      <button value="sim" class="confirmar">Confirmar</button>
+    </form>
+  </dialog>
+
+  <canvas id="confete" aria-hidden="true"></canvas>
+
+  <script src="logica.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
