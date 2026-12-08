@@ -8,73 +8,62 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <header>
+    <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino">
+    <nav>
+      <button type="button" data-tela="sorteio" aria-pressed="true">Sorteio</button>
+      <button type="button" data-tela="pulseiras" aria-pressed="false">Pulseiras</button>
+      <button type="button" id="som" aria-pressed="true">Som</button>
+      <button type="button" id="animacao" aria-pressed="true">Animação</button>
+      <button type="button" id="tela-cheia">Tela cheia</button>
+    </nav>
+  </header>
+
   <p id="aviso-gravacao" role="alert" hidden>
     Este navegador não está salvando os dados. Se fechar a página, a lista se perde.
   </p>
 
-  <main id="tela-menu">
-    <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino">
-    <h1>Festa SMRE</h1>
-    <p class="subtitulo">Escolha uma opção</p>
-    <button type="button" class="principal" data-ir="pulseiras">REGISTRAR PULSEIRAS</button>
-    <button type="button" class="principal" data-ir="sorteio">REALIZAR SORTEIO</button>
+  <main id="tela-sorteio">
+    <h1>Sorteio de prêmios</h1>
+    <p id="situacao"></p>
+
+    <div class="pulseira">
+      <div class="fecho" aria-hidden="true"></div>
+      <div id="tambores" aria-hidden="true"></div>
+      <div class="furos" aria-hidden="true"></div>
+    </div>
+    <p id="anuncio" class="so-leitor" aria-live="assertive"></p>
+
+    <button type="button" id="sortear">Sortear</button>
+
+    <section id="ganhadores" aria-label="Números já sorteados">
+      <ol id="lista-sorteados"></ol>
+    </section>
   </main>
 
   <main id="tela-pulseiras" hidden>
-    <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino">
-    <h2>Registro de Pulseiras</h2>
+    <h1>Pulseiras</h1>
     <p id="total"></p>
 
-    <div class="cartao">
-      <form id="registro">
-        <input id="inicio" type="number" min="0" inputmode="numeric" required
-               placeholder="Intervalo de..." aria-label="Do número">
-        <input id="fim" type="number" min="0" inputmode="numeric" required
-               placeholder="Até" aria-label="Até o número">
-        <button type="submit" class="principal">Registrar intervalo</button>
-      </form>
-      <p id="retorno" aria-live="polite"></p>
+    <form id="registro">
+      <label>Do número <input id="inicio" type="number" min="0" inputmode="numeric" required></label>
+      <label>até o número <input id="fim" type="number" min="0" inputmode="numeric" required></label>
+      <button type="submit">Registrar</button>
+    </form>
+    <p id="retorno" aria-live="polite"></p>
 
-      <div class="acoes">
-        <button type="button" id="desfazer">Desfazer último registro</button>
-        <button type="button" id="exportar">Baixar planilha</button>
-        <label class="botao">Carregar planilha
-          <input id="importar" type="file" accept=".csv" class="so-leitor">
-        </label>
-      </div>
-
-      <div class="acoes rodape">
-        <button type="button" class="perigo" data-ir="menu">Voltar ao Menu</button>
-        <button type="button" id="apagar-tudo">Apagar tudo (nova festa)</button>
-      </div>
-    </div>
-  </main>
-
-  <main id="tela-sorteio" hidden>
-    <div class="lateral">
-      <img class="logo" src="logo.png" alt="Santa Mônica Rede de Ensino">
-      <!-- Longe do "Sortear": clique errado no palco não pode chegar perto do Reset. -->
-      <div class="controles">
-        <button type="button" data-ir="menu">Voltar ao Menu</button>
-        <button type="button" id="tela-cheia">Tela cheia</button>
-        <button type="button" id="som" aria-pressed="true">Som</button>
-        <button type="button" id="animacao" aria-pressed="true">Animação</button>
-        <button type="button" id="limpar-sorteio" class="perigo">Reset</button>
-      </div>
+    <div class="acoes">
+      <button type="button" id="desfazer">Desfazer último registro</button>
+      <button type="button" id="exportar">Baixar planilha</button>
+      <label class="botao">Carregar planilha
+        <input id="importar" type="file" accept=".csv" class="so-leitor">
+      </label>
     </div>
 
-    <div class="palco">
-      <h2>Sorteio de Prêmios</h2>
-      <p id="situacao"></p>
-      <div id="tambores" aria-hidden="true"></div>
-      <p id="anuncio" class="so-leitor" aria-live="assertive"></p>
-      <button type="button" id="sortear" class="principal">Sortear</button>
+    <div class="acoes perigo">
+      <button type="button" id="limpar-sorteio">Limpar sorteados</button>
+      <button type="button" id="apagar-tudo">Apagar tudo (nova festa)</button>
     </div>
-
-    <section class="ganhadores">
-      <h3>Sorteados</h3>
-      <ol id="lista-sorteados"></ol>
-    </section>
   </main>
 
   <dialog id="confirmacao">

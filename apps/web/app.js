@@ -43,10 +43,10 @@
     const livres = Logica.disponiveis(estado).length;
 
     $("total").textContent = total
-      ? `${total} pulseiras registradas, da ${estado.pulseiras[0]} à ${estado.pulseiras.at(-1)}`
+      ? `${total} registradas, da ${estado.pulseiras[0]} à ${estado.pulseiras.at(-1)}`
       : "Nenhuma pulseira registrada";
     $("situacao").textContent = total
-      ? `Disponíveis: ${livres} / ${total}`
+      ? `${livres} de ${total} pulseiras concorrendo`
       : "Registre as pulseiras para começar";
     $("sortear").disabled = girando || !livres;
     $("desfazer").disabled = !estado.lotes.length;
@@ -59,7 +59,7 @@
         return item;
       }),
     );
-    $("lista-sorteados").scrollTop = $("lista-sorteados").scrollHeight;
+    $("ganhadores").scrollTop = $("ganhadores").scrollHeight;
     if (!girando) {
       const ultimo = estado.sorteados.at(-1);
       mostrar(ultimo === undefined ? "-".repeat(largura(estado)) : formatar(ultimo, estado));
@@ -118,7 +118,7 @@
     girando = true;
     $("sortear").disabled = true;
     $("anuncio").textContent = "";
-    $("tambores").classList.remove("revelado");
+    document.querySelector(".pulseira").classList.remove("revelado");
     const texto = formatar(numero, estado);
 
     if (preferencias.animacao) {
@@ -131,7 +131,7 @@
     $("anuncio").textContent = `Número sorteado: ${texto}`;
     fanfarra();
     if (preferencias.animacao) {
-      $("tambores").classList.add("revelado");
+      document.querySelector(".pulseira").classList.add("revelado");
       soltarConfete();
     }
 
@@ -239,18 +239,15 @@
     $("retorno").classList.toggle("erro", erro);
   }
 
-  function irPara(tela) {
-    for (const nome of ["menu", "pulseiras", "sorteio"]) $(`tela-${nome}`).hidden = nome !== tela;
-  }
-
-  for (const botao of document.querySelectorAll("[data-ir]")) {
+  for (const botao of document.querySelectorAll("[data-tela]")) {
     botao.addEventListener("click", () => {
       if (girando) return;
-      irPara(botao.dataset.ir);
+      for (const outro of document.querySelectorAll("[data-tela]")) {
+        const ativo = outro === botao;
+        outro.setAttribute("aria-pressed", ativo);
+        $(`tela-${outro.dataset.tela}`).hidden = !ativo;
+      }
       botao.blur();
-      // O programa abre o sorteio já em tela cheia.
-      if (botao.dataset.ir === "sorteio") document.documentElement.requestFullscreen().catch(() => {});
-      else if (document.fullscreenElement) document.exitFullscreen();
     });
   }
 
@@ -347,6 +344,7 @@
   $("limpar-sorteio").addEventListener("click", async () => {
     if (!(await confirmar("Limpar os sorteados? Todos os números voltam a concorrer."))) return;
     gravar({ ...ler(), sorteados: [] });
+    avisar("Sorteados limpos.");
   });
 
   $("apagar-tudo").addEventListener("click", async () => {
