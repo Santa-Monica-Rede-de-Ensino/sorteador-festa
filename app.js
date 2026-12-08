@@ -37,6 +37,25 @@
 
   // ---------- Tela ----------
 
+  function desenharPlanilha(estado) {
+    const sorteados = new Set(estado.sorteados);
+    // Sem pulseiras, linhas de exemplo mostram o formato esperado.
+    const numeros = estado.pulseiras.length ? estado.pulseiras : [1000, 1001, 1002];
+    const linhas = numeros.map((numero, i) => {
+      const linha = document.createElement("tr");
+      linha.classList.toggle("sorteada", sorteados.has(numero));
+      linha.classList.toggle("exemplo", !estado.pulseiras.length);
+      const celulas = [i + 2, numero, sorteados.has(numero) ? "sim" : ""].map((valor, coluna) => {
+        const celula = document.createElement(coluna ? "td" : "th");
+        celula.textContent = valor;
+        return celula;
+      });
+      linha.append(...celulas);
+      return linha;
+    });
+    $("planilha").querySelector("tbody").replaceChildren(...linhas);
+  }
+
   function desenhar() {
     const estado = ler();
     const total = estado.pulseiras.length;
@@ -51,6 +70,7 @@
     $("sortear").disabled = girando || !livres;
     $("desfazer").disabled = !estado.lotes.length;
     $("exportar").disabled = !total;
+    if (!$("planilha").hidden) desenharPlanilha(estado);
 
     $("lista-sorteados").replaceChildren(
       ...estado.sorteados.map((numero) => {
@@ -318,6 +338,14 @@
     const lote = estado.lotes.at(-1);
     gravar(Logica.desfazer(estado));
     avisar(`Removidas ${lote.length} pulseiras, de ${lote[0]} a ${lote.at(-1)}.`);
+  });
+
+  $("ver-planilha").addEventListener("click", () => {
+    const abrir = $("planilha").hidden;
+    $("planilha").hidden = !abrir;
+    $("ver-planilha").setAttribute("aria-expanded", abrir);
+    $("ver-planilha").textContent = abrir ? "Esconder planilha" : "Ver planilha";
+    desenhar();
   });
 
   $("exportar").addEventListener("click", () => {
