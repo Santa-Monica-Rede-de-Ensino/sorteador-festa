@@ -1,30 +1,14 @@
-import storage
-from pathlib import Path
 import secrets
-import pandas as pd
 import winsound
-import sys
+
+import storage
 from PySide6.QtCore import Qt, QTimer
-from PySide6.QtGui import QFont, QPixmap  # <- ADICIONE QPixmap AQUI
+from PySide6.QtGui import QFont, QPixmap
 from PySide6.QtWidgets import (
     QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QListWidget, QListWidgetItem, QMessageBox
 )
-from utils import COR_AZUL, COR_LARANJA, COR_BRANCO
-
-def base_dir() -> Path:
-    # Se estiver rodando como .exe (PyInstaller)
-    if getattr(sys, "frozen", False):
-        return Path(sys.executable).resolve().parent
-    # Se estiver rodando via Python normal
-    return Path(__file__).resolve().parent
-
-BASE_DIR = base_dir()
-ASSETS_DIR = BASE_DIR / "assets"
-DATA_DIR = BASE_DIR / "data"
-
-LOGO_PATH = ASSETS_DIR / "logo_santamonica.png"
-ICON_PATH = ASSETS_DIR / "smre_icon.ico"
+from utils import COR_AZUL, COR_LARANJA, COR_BRANCO, LOGO_PATH
 
 STYLE = f"""
 QMainWindow {{
@@ -84,7 +68,6 @@ class SorteioWindow(QMainWindow):
         self.setStyleSheet(STYLE)
 
         self.setWindowFlag(Qt.FramelessWindowHint)
-        self.showFullScreen()
 
         # estado base (OBRIGATÓRIO antes de qualquer uso)
         self.largura_numero = 4
@@ -103,6 +86,7 @@ class SorteioWindow(QMainWindow):
         self.estado_digito = 0
 
         self._setup_ui()
+        self.showFullScreen()
         self._carregar_planilha_pulseiras()
 
     def _setup_ui(self):
@@ -234,54 +218,39 @@ class SorteioWindow(QMainWindow):
         return "-" * self.largura_numero
 
     def _carregar_planilha_pulseiras(self):
-        arquivo = storage.CSV_PATH  # data/pulseiras.csv (fonte única)
+        try:
+            numeros = storage.carregar_pulseiras()
+            sorteados = storage.carregar_sorteados()
+        except OSError as erro:
+            QMessageBox.critical(self, "Erro ao abrir planilha", str(erro))
+            numeros, sorteados = [], []
 
-        if not arquivo.exists():
+        if not numeros:
             QMessageBox.information(
                 self,
-                "Planilha não encontrada",
-                "Não encontrei o arquivo 'data/pulseiras.csv'.\n\n"
-                "Registre as pulseiras na tela de registro antes de abrir o sorteador."
+                "Nenhuma pulseira",
+                "Registre as pulseiras na tela de registro antes de sortear."
             )
-            self.close()
-            return
 
-        try:
-            df = pd.read_csv(arquivo, dtype=str)
-        except Exception as e:
-            QMessageBox.critical(
-                self,
-                "Erro ao abrir planilha",
-                f"Falha ao ler o arquivo '{arquivo.name}':\n{e}"
-            )
-            self.close()
-            return
+        self.largura_numero = max(4, len(str(max(numeros, default=0))))
+        self.presentes = [str(n).zfill(self.largura_numero) for n in numeros]
+        self.sorteados = [str(n).zfill(self.largura_numero) for n in sorteados]
 
-        if "numero" not in df.columns:
-            QMessageBox.critical(
-                self,
-                "Erro",
-                f"O arquivo '{arquivo.name}' não contém a coluna obrigatória 'numero'."
-            )
-            self.close()
-            return
-
-        # pega únicos, ordena numericamente, e volta pra string
-        nums = pd.to_numeric(df["numero"], errors="coerce").dropna().astype(int).unique().tolist()
-        nums.sort()
-        self.presentes = [str(n) for n in nums]
-
-        self.sorteados = []
         self.lista_sorteados.clear()
-        self.largura_numero = max(4, len(str(max(nums))) if nums else 4)
+        for numero in self.sorteados:
+            self._adicionar_na_lista(numero)
 
         self.label_numero.setText(self._placeholder())
         self._atualizar_info()
 
+    def _adicionar_na_lista(self, numero: str):
+        item = QListWidgetItem(numero)
+        item.setTextAlignment(Qt.AlignCenter)
+        self.lista_sorteados.addItem(item)
+
     def _atualizar_info(self):
         total = len(self.presentes)
-        usados = len(self.sorteados)
-        rest = total - usados
+        rest = len(set(self.presentes) - set(self.sorteados))
         self.label_info.setText(f"Disponíveis: {rest} / {total}")
 
 
@@ -306,7 +275,7 @@ class SorteioWindow(QMainWindow):
     def _shuffle_numero(self):
         # mostra somente números válidos (dos disponíveis)
         self.label_numero.setText(
-            secrets.choice(self.disponiveis_atual).zfill(self.largura_numero)
+            secrets.choice(self.disponiveis_atual)
         )
 
 
@@ -314,7 +283,7 @@ class SorteioWindow(QMainWindow):
     def _iniciar_desaceleracao(self):
         self.shuffle_timer.stop()
 
-        self.numero_final = secrets.choice(self.disponiveis_atual).zfill(self.largura_numero)
+        self.numero_final = secrets.choice(self.disponiveis_atual)
         self.estado_digito = 0
 
         self.digito_timer.start(250)  # primeira parada de dígito
@@ -355,9 +324,16 @@ class SorteioWindow(QMainWindow):
         # registrar
         self.sorteados.append(self.numero_final)
 
-        item = QListWidgetItem(self.numero_final)
-        item.setTextAlignment(Qt.AlignCenter)
-        self.lista_sorteados.addItem(item)
+        self._adicionar_na_lista(self.numero_final)
+        self.lista_sorteados.scrollToBottom()
+        try:
+            storage.registrar_sorteado(int(self.numero_final))
+        except OSError:
+            QMessageBox.warning(
+                self,
+                "Sorteado não foi salvo",
+                f"Anote o número {self.numero_final} e feche a planilha sorteados.csv."
+            )
 
         self._atualizar_info()
 
@@ -368,8 +344,16 @@ class SorteioWindow(QMainWindow):
         if QMessageBox.question(
             self,
             "Confirmar reset",
-            "Deseja resetar o sorteio?"
+            "Apagar a lista de sorteados? Todos os números voltam a concorrer.",
+            QMessageBox.Yes | QMessageBox.No,
+            QMessageBox.No
         ) != QMessageBox.Yes:
+            return
+
+        try:
+            storage.limpar_sorteados()
+        except OSError:
+            QMessageBox.warning(self, "Não apagou", "Feche a planilha sorteados.csv e tente de novo.")
             return
 
         self.sorteados = []
