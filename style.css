@@ -11,16 +11,12 @@
 
 * { box-sizing: border-box; margin: 0; }
 
-html { overflow-x: clip; }
-
 [hidden] { display: none !important; }
 
 body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* A pulseira inclinada passa das bordas de propósito. */
-  overflow-x: clip;
   background: radial-gradient(ellipse at 50% 35%, var(--azul), var(--azul-fundo));
   color: var(--branco);
   font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
@@ -83,12 +79,10 @@ h1 { font-size: clamp(1.4rem, 6vh, 3.5rem); font-stretch: condensed; }
   align-items: center;
   margin-block: auto;
   align-self: stretch;
-  margin-inline: -2vw;
   justify-content: center;
   background: linear-gradient(var(--laranja), var(--laranja-forte));
   padding-block: 2.2vh;
   box-shadow: 0 18px 40px rgb(0 0 0 / .35);
-  transform: rotate(-2deg);
 }
 
 #tambores { display: flex; gap: .6vw; }
