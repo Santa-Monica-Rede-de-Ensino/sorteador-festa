@@ -43,10 +43,10 @@
     const livres = Logica.disponiveis(estado).length;
 
     $("total").textContent = total
-      ? `${total} registradas, da ${estado.pulseiras[0]} à ${estado.pulseiras.at(-1)}`
+      ? `${total} pulseiras registradas, da ${estado.pulseiras[0]} à ${estado.pulseiras.at(-1)}`
       : "Nenhuma pulseira registrada";
     $("situacao").textContent = total
-      ? `${livres} de ${total} pulseiras concorrendo`
+      ? `Disponíveis: ${livres} / ${total}`
       : "Registre as pulseiras para começar";
     $("sortear").disabled = girando || !livres;
     $("desfazer").disabled = !estado.lotes.length;
@@ -59,6 +59,7 @@
         return item;
       }),
     );
+    $("lista-sorteados").scrollTop = $("lista-sorteados").scrollHeight;
     if (!girando) {
       const ultimo = estado.sorteados.at(-1);
       mostrar(ultimo === undefined ? "-".repeat(largura(estado)) : formatar(ultimo, estado));
@@ -117,7 +118,7 @@
     girando = true;
     $("sortear").disabled = true;
     $("anuncio").textContent = "";
-    document.querySelector(".pulseira").classList.remove("revelado");
+    $("tambores").classList.remove("revelado");
     const texto = formatar(numero, estado);
 
     if (preferencias.animacao) {
@@ -130,7 +131,7 @@
     $("anuncio").textContent = `Número sorteado: ${texto}`;
     fanfarra();
     if (preferencias.animacao) {
-      document.querySelector(".pulseira").classList.add("revelado");
+      $("tambores").classList.add("revelado");
       soltarConfete();
     }
 
@@ -238,15 +239,18 @@
     $("retorno").classList.toggle("erro", erro);
   }
 
-  for (const botao of document.querySelectorAll("[data-tela]")) {
+  function irPara(tela) {
+    for (const nome of ["menu", "pulseiras", "sorteio"]) $(`tela-${nome}`).hidden = nome !== tela;
+  }
+
+  for (const botao of document.querySelectorAll("[data-ir]")) {
     botao.addEventListener("click", () => {
       if (girando) return;
-      for (const outro of document.querySelectorAll("[data-tela]")) {
-        const ativo = outro === botao;
-        outro.setAttribute("aria-pressed", ativo);
-        $(`tela-${outro.dataset.tela}`).hidden = !ativo;
-      }
+      irPara(botao.dataset.ir);
       botao.blur();
+      // O programa abre o sorteio já em tela cheia.
+      if (botao.dataset.ir === "sorteio") document.documentElement.requestFullscreen().catch(() => {});
+      else if (document.fullscreenElement) document.exitFullscreen();
     });
   }
 
@@ -263,6 +267,25 @@
     else document.documentElement.requestFullscreen();
     $("tela-cheia").blur();
   });
+
+  // F11 não preenche fullscreenElement: só o display-mode enxerga os dois jeitos.
+  const modoTelaCheia = matchMedia("(display-mode: fullscreen)");
+  let esconderControles;
+
+  function ajustarTelaCheia() {
+    const cheia = Boolean(document.fullscreenElement) || modoTelaCheia.matches;
+    document.documentElement.classList.toggle("tela-cheia", cheia);
+    $("tela-cheia").textContent = document.fullscreenElement ? "Sair da tela cheia" : "Tela cheia";
+  }
+
+  document.addEventListener("fullscreenchange", ajustarTelaCheia);
+  modoTelaCheia.addEventListener("change", ajustarTelaCheia);
+  document.addEventListener("mousemove", () => {
+    document.documentElement.classList.add("mexendo");
+    clearTimeout(esconderControles);
+    esconderControles = setTimeout(() => document.documentElement.classList.remove("mexendo"), 2500);
+  });
+  ajustarTelaCheia();
 
   $("sortear").addEventListener("click", sortearNumero);
 
@@ -324,7 +347,6 @@
   $("limpar-sorteio").addEventListener("click", async () => {
     if (!(await confirmar("Limpar os sorteados? Todos os números voltam a concorrer."))) return;
     gravar({ ...ler(), sorteados: [] });
-    avisar("Sorteados limpos.");
   });
 
   $("apagar-tudo").addEventListener("click", async () => {
