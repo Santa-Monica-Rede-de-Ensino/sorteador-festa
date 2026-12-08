@@ -1,17 +1,18 @@
+/* Mesmas cores e disposição do programa instalado (apps/desktop). */
 :root {
   --azul: #036bb4;
-  --azul-fundo: #023f6c;
-  --laranja: #f58220;
-  --laranja-forte: #ee520c;
+  --azul-escuro: #023f6c;
+  --laranja: #f3731b;
+  --laranja-claro: #ff8b40;
+  --vermelho: #b83221;
+  --vermelho-claro: #e04532;
   --pessego: #fbc290;
   --branco: #fff;
   /* Altura de um dígito: os tambores animam em múltiplos dela. */
-  --digito: min(30vh, 15vw);
+  --digito: min(34vh, 13vw);
 }
 
 * { box-sizing: border-box; margin: 0; }
-
-html { overflow-x: clip; }
 
 [hidden] { display: none !important; }
 
@@ -19,149 +20,163 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  /* A pulseira inclinada passa das bordas de propósito. */
-  overflow-x: clip;
-  background: radial-gradient(ellipse at 50% 35%, var(--azul), var(--azul-fundo));
+  background: var(--azul);
   color: var(--branco);
-  font-family: Bahnschrift, "DIN Alternate", "Segoe UI", sans-serif;
+  font-family: "Segoe UI", Inter, sans-serif;
 }
-
-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  padding: 1.5vh 2rem 0;
-  gap: 1rem;
-}
-
-/* O PNG tem margem transparente larga: o recorte aproxima a marca. */
-.logo { width: clamp(110px, 24vh, 300px); aspect-ratio: 16 / 10; object-fit: cover; }
-
-nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .4rem; }
-
-button, .botao {
-  font: inherit;
-  font-size: 1rem;
-  color: var(--branco);
-  background: rgb(255 255 255 / .12);
-  border: 1px solid rgb(255 255 255 / .3);
-  border-radius: 8px;
-  padding: .55rem 1rem;
-  cursor: pointer;
-}
-button:hover:not(:disabled), .botao:hover { background: rgb(255 255 255 / .22); }
-button:disabled { opacity: .45; cursor: default; }
-:focus-visible, .botao:focus-within { outline: 3px solid var(--pessego); outline-offset: 3px; }
-nav button[aria-pressed="false"] { opacity: .6; }
-nav button[data-tela][aria-pressed="true"] { background: var(--branco); color: var(--azul-fundo); }
-
-#aviso-gravacao { background: var(--laranja-forte); padding: .6rem 2rem; text-align: center; }
 
 main {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2vh;
-  padding-bottom: 2vh;
+  justify-content: center;
+  gap: 2.5vh;
+  padding: 2vh 1rem;
   text-align: center;
 }
 
-h1 { font-size: clamp(1.4rem, 6vh, 3.5rem); font-stretch: condensed; }
-#situacao, #total { font-size: clamp(1rem, 3vh, 1.6rem); color: var(--pessego); }
+/* O PNG tem margem transparente larga: o recorte aproxima a marca. */
+.logo { width: clamp(150px, 34vh, 340px); aspect-ratio: 16 / 10; object-fit: cover; }
 
-.pulseira {
-  display: flex;
-  align-items: center;
-  gap: 3vw;
-  margin-block: auto;
-  align-self: stretch;
-  margin-inline: -2vw;
-  justify-content: center;
-  background: linear-gradient(var(--laranja), var(--laranja-forte));
-  padding-block: 2.2vh;
-  box-shadow: 0 18px 40px rgb(0 0 0 / .35);
-  transform: rotate(-2deg);
+h1 { font-size: clamp(2rem, 7vh, 3.5rem); }
+h2 { font-size: clamp(1.5rem, 4.6vh, 2.2rem); }
+h3 { font-size: 1.6rem; }
+.subtitulo { font-size: clamp(1.1rem, 3.6vh, 1.8rem); }
+
+button, .botao {
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--branco);
+  background: rgb(255 255 255 / .14);
+  border: 0;
+  border-radius: 10px;
+  padding: .6rem 1.2rem;
+  cursor: pointer;
 }
-.fecho {
-  width: 5vw;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: var(--branco);
-  box-shadow: inset 0 0 0 1.1vw var(--pessego);
-}
-.furos {
-  width: 14vw;
-  height: 2.4vw;
-  background: radial-gradient(circle, var(--azul-fundo) 42%, transparent 46%) 0 0 / 2.8vw 2.4vw;
+button:hover:not(:disabled), .botao:hover { background: rgb(255 255 255 / .26); }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible, .botao:focus-within { outline: 3px solid var(--pessego); outline-offset: 3px; }
+
+.principal { background: var(--laranja); }
+.principal:hover:not(:disabled) { background: var(--laranja-claro); }
+.perigo { background: var(--vermelho); }
+.perigo:hover:not(:disabled) { background: var(--vermelho-claro); }
+
+#aviso-gravacao { background: var(--vermelho); padding: .6rem 2rem; text-align: center; }
+
+/* ---------- Menu ---------- */
+
+#tela-menu .principal {
+  width: min(100%, 22rem);
+  font-size: 1.7rem;
+  font-weight: 700;
+  border-radius: 18px;
+  padding: 1.1rem;
 }
 
-#tambores { display: flex; gap: .6vw; }
+/* ---------- Registro ---------- */
+
+#tela-pulseiras .logo { width: clamp(150px, 30vh, 320px); }
+#total { font-size: 1.2rem; }
+.cartao {
+  width: min(100%, 62rem);
+  background: rgb(255 255 255 / .12);
+  border-radius: 18px;
+  padding: 1.5rem;
+}
+#registro { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
+#registro input {
+  font: inherit;
+  font-size: 1.6rem;
+  min-width: 0;
+  padding: 1.1rem 1.2rem;
+  color: var(--branco);
+  background: rgb(255 255 255 / .18);
+  border: 1px solid rgb(255 255 255 / .35);
+  border-radius: 14px;
+}
+#registro input::placeholder { color: rgb(255 255 255 / .75); }
+#registro button { grid-column: 1 / -1; font-size: 1.2rem; padding: .9rem; }
+#retorno { min-height: 1.6em; margin-block: .8rem; font-size: 1.25rem; font-weight: 600; color: #a7ff83; }
+#retorno.erro { color: #ffd4d4; }
+.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
+.acoes.rodape { margin-top: 1.5rem; }
+
+/* ---------- Sorteio ---------- */
+
+#tela-sorteio {
+  height: 100vh;
+  display: grid;
+  grid-template-columns: 220px 1fr 220px;
+  grid-template-rows: minmax(0, 1fr);
+  justify-content: stretch;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.lateral { display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+.lateral .logo { width: 200px; }
+.controles { display: flex; flex-direction: column; align-items: flex-start; gap: .4rem; transition: opacity .3s; }
+.controles button { font-size: .9rem; padding: .35rem .8rem; }
+.controles button[aria-pressed="false"] { opacity: .55; text-decoration: line-through; }
+.controles .perigo { margin-top: 1rem; }
+
+/* No telão os controles só aparecem quando o operador mexe o mouse ou navega por Tab. */
+.tela-cheia:not(.mexendo) .controles:not(:hover, :focus-within) { opacity: 0; pointer-events: none; }
+.tela-cheia:not(.mexendo) body { cursor: none; }
+
+.palco { display: flex; flex-direction: column; align-items: center; gap: 1vh; min-width: 0; }
+#situacao { font-size: clamp(1rem, 2.8vh, 1.5rem); }
+
+#tambores { display: flex; gap: .8vw; margin-block: auto; }
 .tambor {
   width: calc(var(--digito) * .66);
   height: var(--digito);
   overflow: hidden;
   background: var(--branco);
-  color: var(--azul-fundo);
-  border-radius: 1.2vw;
-  box-shadow: inset 0 14px 22px -10px rgb(2 63 108 / .55), inset 0 -14px 22px -10px rgb(2 63 108 / .55);
+  color: var(--azul-escuro);
+  border-radius: 16px;
+  box-shadow: 0 14px 30px rgb(0 0 0 / .25);
 }
 .tambor span {
   display: block;
   height: var(--digito);
   line-height: var(--digito);
-  font-size: calc(var(--digito) * .82);
-  font-weight: 700;
+  font-size: calc(var(--digito) * .8);
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
 .revelado .tambor { animation: pulo .6s ease-out; }
-@keyframes pulo { 40% { transform: scale(1.12); background: var(--pessego); } }
+@keyframes pulo { 40% { transform: scale(1.14); background: var(--laranja); color: var(--branco); } }
 
 #sortear {
-  font-size: clamp(1.4rem, 5vh, 3rem);
+  width: min(100%, 26rem);
+  font-size: clamp(2rem, 7vh, 3.2rem);
   font-weight: 700;
-  padding: .4em 2.4em;
-  background: var(--branco);
-  color: var(--laranja-forte);
-  border: 0;
-  border-radius: 999px;
+  padding: 2.2vh;
+  margin-bottom: 2vh;
 }
-#sortear:hover:not(:disabled) { background: var(--pessego); }
 
-#ganhadores { min-height: 6vh; width: 100%; padding-inline: 1rem; }
+.ganhadores { display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
 #lista-sorteados {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: .5rem;
+  flex: 1;
+  overflow-y: auto;
   list-style: none;
-  padding: 0;
+  padding: .6rem;
+  background: rgb(255 255 255 / .12);
+  border-radius: 12px;
 }
 #lista-sorteados li {
-  font-size: clamp(1.2rem, 2.2vw, 2rem);
+  font-size: 2rem;
   font-variant-numeric: tabular-nums;
-  background: rgb(255 255 255 / .14);
-  border-radius: 8px;
-  padding: .2em .6em;
+  padding: .3rem;
+  border-bottom: 1px solid rgb(255 255 255 / .22);
 }
-#lista-sorteados li:last-child { background: var(--laranja); font-weight: 700; }
+#lista-sorteados li:last-child { background: var(--laranja); border-radius: 8px; font-weight: 700; }
 
-#registro { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1rem; }
-#registro label { display: flex; flex-direction: column; gap: .3rem; text-align: left; }
-#registro input {
-  font: inherit;
-  font-size: 2.2rem;
-  width: 11ch;
-  padding: .4rem .6rem;
-  border: 0;
-  border-radius: 10px;
-}
-#registro button { font-size: 1.4rem; padding: .85rem 2rem; background: var(--laranja); border: 0; }
-#retorno { min-height: 1.6em; font-size: 1.3rem; }
-#retorno.erro { color: var(--pessego); font-weight: 700; }
-.acoes { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; }
-.acoes.perigo { margin-top: 3rem; }
-.perigo button { border-color: var(--pessego); }
+/* ---------- Gerais ---------- */
 
 dialog {
   margin: auto;
@@ -174,10 +189,10 @@ dialog {
 }
 dialog::backdrop { background: rgb(0 20 40 / .75); }
 dialog form { display: flex; justify-content: center; gap: .8rem; margin-top: 1.2rem; }
-dialog button { background: #e8eef4; color: var(--azul-fundo); border: 0; }
-dialog button:hover { background: #d5e0ea !important; }
-dialog .confirmar { background: var(--laranja-forte); color: var(--branco); }
-dialog .confirmar:hover { background: #c74306 !important; }
+dialog button { background: #e8eef4; color: var(--azul-escuro); }
+dialog button:hover:not(:disabled) { background: #d5e0ea; }
+dialog .confirmar { background: var(--vermelho); color: var(--branco); }
+dialog .confirmar:hover:not(:disabled) { background: var(--vermelho-claro); }
 
 #confete { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 
